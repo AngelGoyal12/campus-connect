@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { getEvents, getMyRsvps, rsvpEvent, cancelRsvp } from '../api';
 import { useAuth } from '../AuthContext';
@@ -19,12 +20,14 @@ export default function Home() {
     try {
       const eventList = await getEvents();
       setEvents(eventList);
+
       if (user) {
         const mine = await getMyRsvps();
         setMyIds(mine.map((e) => e.id));
       } else {
         setMyIds([]);
       }
+
       setError('');
     } catch (err) {
       setError(err.message);
@@ -58,62 +61,108 @@ export default function Home() {
   );
 
   if (loading) {
-    return <main className='container'><p>Loading events...</p></main>;
+    return (
+      <main className="container">
+        <p>Loading events...</p>
+      </main>
+    );
   }
+
   if (error) {
     return (
-      <main className='container'>
-        <p role='alert' className='error'>Could not load events: {error}</p>
+      <main className="container">
+        <p role="alert" className="error">
+          Could not load events: {error}
+        </p>
       </main>
     );
   }
 
   return (
-    <main className='container'>
-      <h1>CampusConnect</h1>
-      <p className='muted'>Discover and RSVP to campus events</p>
-
-      <section className='stats'>
-        <StatCard label='Total events' value={events.length} />
-        <StatCard label='Showing' value={filtered.length} />
-        <StatCard label='My RSVPs' value={myIds.length} />
-      </section>
-
-      <section className='controls'>
-        <input
-          type='text'
-          placeholder='Search events...'
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          aria-label='Search events'
-        />
-        <div>
-          {categories.map((c) => (
-            <button
-              key={c}
-              className={c === category ? 'chip active' : 'chip'}
-              onClick={() => setCategory(c)}
-            >
-              {c}
-            </button>
-          ))}
+    <main className="container">
+      <section className="hero">
+        <div className="hero-content">
+          <span className="eyebrow">YOUR CAMPUS. YOUR COMMUNITY.</span>
+          <h1>Discover what's happening on campus.</h1>
+          <p>
+            Find exciting events, connect with students, explore new
+            interests and make your college experience memorable.
+          </p>
+          <a href="#events" className="hero-button">
+            Explore Events <span>→</span>
+          </a>
+        </div>
+        <div className="hero-decoration">
+          <div className="hero-circle">
+            <span>🎓</span>
+          </div>
+          <div className="floating-note">Learn · Connect · Grow</div>
         </div>
       </section>
 
-      {filtered.length === 0 ? (
-        <p>No events found.</p>
-      ) : (
-        <section className='grid'>
-          {filtered.map((e) => (
-            <EventCard
-              key={e.id}
-              event={e}
-              isRegistered={myIds.includes(e.id)}
-              onToggle={user ? toggleRegister : null}
-            />
-          ))}
+      <section className="stats">
+        <StatCard label="Total Events" value={events.length} />
+        <StatCard label="Showing" value={filtered.length} />
+        <StatCard label="My RSVPs" value={myIds.length} />
+      </section>
+
+      <section className="events-section" id="events">
+        <div className="section-heading">
+          <div>
+            <span className="eyebrow">CAMPUS ACTIVITIES</span>
+            <h2>Explore Events</h2>
+            <p className="muted">
+              Find something interesting and be part of the experience.
+            </p>
+          </div>
+        </div>
+
+        <section className="controls">
+          <input
+            type="text"
+            placeholder="Search for an event..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label="Search events"
+          />
+
+          <div className="category-list">
+            {categories.map((c) => (
+              <button
+                key={c}
+                className={c === category ? 'chip active' : 'chip'}
+                onClick={() => setCategory(c)}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
         </section>
-      )}
+
+        {filtered.length === 0 ? (
+          <div className="empty-state">
+            <span>📅</span>
+            <h3>No events found</h3>
+            <p>Try another search or select a different category.</p>
+          </div>
+        ) : (
+          <section className="grid">
+            {filtered.map((e) => (
+              <EventCard
+                key={e.id}
+                event={e}
+                isRegistered={myIds.includes(e.id)}
+                onToggle={user ? toggleRegister : null}
+              />
+            ))}
+          </section>
+        )}
+      </section>
+
+      <footer className="site-footer">
+        <strong>CampusConnect</strong>
+        <span>Bringing your campus community together.</span>
+      </footer>
     </main>
   );
 }
